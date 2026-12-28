@@ -8,7 +8,7 @@ use std::{
 use badge_maker_rs::{BadgeOptions, Color, Style};
 use resvg::{
     tiny_skia::{Pixmap, Transform},
-    usvg::{Options, Tree},
+    usvg::{Options, Resolvers, Tree},
 };
 use serde::{Deserialize, Serialize};
 
@@ -140,7 +140,9 @@ pub fn load_cases() -> Vec<ReferenceCase> {
 }
 
 pub fn render_svg_to_rgba(svg: &str) -> Vec<u8> {
-    let tree = Tree::from_str(svg, &Options::default()).expect("failed to parse SVG with usvg");
+    let tree = Tree::from_str(svg, &Options::default(), &Resolvers::default())
+        .expect("failed to parse SVG with usvg");
+
     let size = tree.size().to_int_size();
     let mut pixmap = Pixmap::new(size.width(), size.height()).expect("failed to create pixmap");
     resvg::render(&tree, Transform::default(), &mut pixmap.as_mut());
